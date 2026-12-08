@@ -9,7 +9,8 @@ npm install context-creator
 ## Usage
 
 ```TSX
-import contextCreator from 'context-creator'
+import { useState } from 'react'
+import { contextCreator } from 'context-creator'
 
 const counterContext = contextCreator({
   name: 'counter',
@@ -24,7 +25,7 @@ const counterContext = contextCreator({
 })
 
 function CounterConsumer () {
-  const counter = counterContext.use()
+  const counter = counterContext.useValue()
   return (
     <button onClick={counter.increment}>
       {counter.count}
@@ -123,7 +124,7 @@ export default function App() {
 
 Context creator minimizes this boilerplate. The `contextCreator` function defines the context, the provider, and consuming hooks for you. For TypeScript developers, it also infers the type of the context value and the provider's props.
 
-`contextCreator` returns an object with a `.Provider` component and a `.use` hook to consume the context. To create the provider and hooks, call `contextCreator` and pass a single object with two parameters:
+`contextCreator` is the factory function. Calling it returns an object with `context`, `Provider`, `useValue`, and `useMaybe`. Use the named import shown above so it works with both native Node ESM and bundlers. To create the provider and hooks, call `contextCreator` with an options object containing:
 
 * `name`, a string is used to identify the context in error messages.
 * `useValue`, a hook that will be called inside the provider.
@@ -137,7 +138,8 @@ The `useValue` hook should take a single argument to receive the props passed to
 #### context/counter.ts
 
 ```TypeScript
-import contextCreator from 'context-creator'
+import { useState } from 'react'
+import { contextCreator } from 'context-creator'
 
 export const counterContext = contextCreator({
   name: 'counter',
@@ -158,7 +160,7 @@ export const counterContext = contextCreator({
 import { counterContext } from '../context/counter'
 
 export default function CounterConsumer () {
-  const counter = counterContext.use()
+  const counter = counterContext.useValue()
   return (
     <button onClick={counter.increment}>
       {counter.count}
@@ -191,18 +193,20 @@ export default function App() {
 
 ```TypeScript
 interface ContextCreation <ContextValue, ProviderProps> {
-  use: () => ContextValue
-  useMaybe: () => ContextValue | undefined
+  context: React.Context<ContextValue | typeof MissingValue>
+  useValue: () => ContextValue
+  useMaybe: () => MaybeValue<ContextValue>
   Provider: React.FC<{ children: ReactNode } & ProviderProps>
 }
 ```
 
 ## .useMaybe
 
-The `.use` hook will throw an error if used outside a provider. If you need to consume the context in a component that might be rendered outside a provider, call the `.useMaybe` hook.
+The `.useValue` hook will throw an error if used outside a provider. If you need to consume the context in a component that might be rendered outside a provider, call the `.useMaybe` hook.
 
 ```TSX
-import contextCreator from 'context-creator'
+import { useState } from 'react'
+import { contextCreator } from 'context-creator'
 
 const counterContext = contextCreator({
   name: 'counter',
@@ -217,7 +221,7 @@ const counterContext = contextCreator({
 })
 
 function RequiredConsumer () {
-  const counter = counterContext.use()
+  const counter = counterContext.useValue()
   return <>Count: {counter.count}</>
 }
 
